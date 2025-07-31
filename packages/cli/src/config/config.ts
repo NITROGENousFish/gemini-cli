@@ -61,6 +61,11 @@ export interface CliArgs {
   listExtensions: boolean | undefined;
   ideMode: boolean | undefined;
   proxy: string | undefined;
+  //* openai support begin
+  openaiLogging: boolean | undefined;
+  openaiApiKey: string | undefined;
+  openaiBaseUrl: string | undefined;
+  //* openai support end
 }
 
 export async function parseArguments(): Promise<CliArgs> {
@@ -199,6 +204,23 @@ export async function parseArguments(): Promise<CliArgs> {
       description:
         'Proxy for gemini client, like schema://user:password@host:port',
     })
+    //* openai support begin
+    .option('openai-logging', {
+      type: 'boolean',
+      description:
+        'Enable logging of OpenAI API calls for debugging and analysis',
+    })
+    .option('openai-api-key', {
+      type: 'string',
+      description: 'OpenAI API key to use for authentication',
+    })
+    .option('openai-base-url', {
+      type: 'string',
+      description: 'OpenAI base URL (for custom endpoints)',
+    })
+    //* openai support end
+    
+
     .version(await getCliVersion()) // This will enable the --version flag based on package.json
     .alias('v', 'version')
     .help()
@@ -272,6 +294,17 @@ export async function loadCliConfig(
     extensions,
     argv.extensions || [],
   );
+  //* openai support begin
+  // Handle OpenAI API key from command line
+  if (argv.openaiApiKey) {
+    process.env.OPENAI_API_KEY = argv.openaiApiKey;
+  }
+
+  // Handle OpenAI base URL from command line
+  if (argv.openaiBaseUrl) {
+    process.env.OPENAI_BASE_URL = argv.openaiBaseUrl;
+  }
+  //* openai support end
 
   const activeExtensions = extensions.filter(
     (_, i) => allExtensions[i].isActive,
@@ -424,6 +457,24 @@ export async function loadCliConfig(
     summarizeToolOutput: settings.summarizeToolOutput,
     ideMode,
     ideClient,
+    //* openai support begin
+    enableOpenAILogging:
+      (typeof argv.openaiLogging === 'undefined'
+        ? settings.enableOpenAILogging
+        : argv.openaiLogging) ?? false,
+    sampling_params: settings.sampling_params,
+    systemPromptMappings: settings.systemPromptMappings ?? [
+      {
+        baseUrls: [
+          'https://dashscope.aliyuncs.com/compatible-mode/v1/',
+          'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/',
+        ],
+        modelNames: ['qwen3-coder-plus'],
+        template:
+          'SYSTEM_TEMPLATE:{"name":"qwen3_coder","params":{"is_git_repository":{RUNTIME_VARS_IS_GIT_REPO},"sandbox":"{RUNTIME_VARS_SANDBOX}"}}',
+      },
+    ],
+    //* openai support end
   });
 }
 

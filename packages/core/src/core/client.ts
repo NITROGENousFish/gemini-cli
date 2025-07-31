@@ -253,7 +253,8 @@ export class GeminiClient {
     ];
     try {
       const userMemory = this.config.getUserMemory();
-      const systemInstruction = getCoreSystemPrompt(userMemory);
+      const systemPromptMappings = this.config.getSystemPromptMappings(); //* openai support
+      const systemInstruction = getCoreSystemPrompt(userMemory,{systemPromptMappings,}); //* openai support with {systemPromptMappings,}
       const generateContentConfigWithThinking = isThinkingSupported(
         this.config.getModel(),
       )
@@ -419,7 +420,8 @@ export class GeminiClient {
       model || this.config.getModel() || DEFAULT_GEMINI_FLASH_MODEL;
     try {
       const userMemory = this.config.getUserMemory();
-      const systemInstruction = getCoreSystemPrompt(userMemory);
+      const systemPromptMappings = this.config.getSystemPromptMappings(); //* openai support
+      const systemInstruction = getCoreSystemPrompt(userMemory,{systemPromptMappings,}); //* openai support with {systemPromptMappings,}      
       const requestConfig = {
         abortSignal,
         ...this.generateContentConfig,
@@ -458,7 +460,33 @@ export class GeminiClient {
         throw error;
       }
       try {
-        return JSON.parse(text);
+        //* openai support begins
+                // Try to extract JSON from various formats
+        const extractors = [
+          // Match ```json ... ``` or ``` ... ``` blocks
+          /```(?:json)?\s*\n?([\s\S]*?)\n?```/,
+          // Match inline code blocks `{...}`
+          /`(\{[\s\S]*?\})`/,
+          // Match raw JSON objects or arrays
+          /(\{[\s\S]*\}|\[[\s\S]*\])/,
+        ];
+
+        for (const regex of extractors) {
+          const match = text.match(regex);
+          if (match && match[1]) {
+            try {
+              return JSON.parse(match[1].trim());
+            } catch {
+              // Continue to next pattern if parsing fails
+              continue;
+            }
+          }
+        }
+
+        // If no patterns matched, try parsing the entire text
+        return JSON.parse(text.trim());
+        //* openai support ends: below is the original one
+        // return JSON.parse(text);
       } catch (parseError) {
         await reportError(
           parseError,
@@ -512,7 +540,8 @@ export class GeminiClient {
 
     try {
       const userMemory = this.config.getUserMemory();
-      const systemInstruction = getCoreSystemPrompt(userMemory);
+      const systemPromptMappings = this.config.getSystemPromptMappings(); //* openai support
+      const systemInstruction = getCoreSystemPrompt(userMemory,{systemPromptMappings,}); //* openai support with {systemPromptMappings,}
 
       const requestConfig = {
         abortSignal,

@@ -201,6 +201,8 @@ describe('Gemini Client (client.ts)', () => {
       getUsageStatisticsEnabled: vi.fn().mockReturnValue(true),
       getIdeMode: vi.fn().mockReturnValue(false),
       getGeminiClient: vi.fn(),
+      getSystemPromptMappings: vi.fn().mockReturnValue(undefined), //* openai support
+
     };
     const MockedConfig = vi.mocked(Config, true);
     MockedConfig.mockImplementation(

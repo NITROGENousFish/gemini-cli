@@ -38,5 +38,27 @@ export const validateAuthMethod = (authMethod: string): string | null => {
     return null;
   }
 
+//* openai support begin
+  if (authMethod === AuthType.USE_OPENAI) {
+    if (!process.env.OPENAI_API_KEY) {
+      return 'OPENAI_API_KEY environment variable not found. You can enter it interactively or add it to your .env file.';
+    }
+    return null;
+  }
+//* openai support end
   return 'Invalid auth method selected.';
 };
+
+//* openai support begin
+export const setOpenAIApiKey = (apiKey: string): void => {
+  process.env.OPENAI_API_KEY = apiKey;
+};
+
+export const setOpenAIBaseUrl = (baseUrl: string): void => {
+  process.env.OPENAI_BASE_URL = baseUrl;
+};
+
+export const setOpenAIModel = (model: string): void => {
+  process.env.OPENAI_MODEL = model;
+};
+//* openai support end

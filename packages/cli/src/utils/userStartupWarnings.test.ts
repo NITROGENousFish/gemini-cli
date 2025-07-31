@@ -19,6 +19,15 @@ vi.mock('os', async (importOriginal) => {
   };
 });
 
+//* other support begin
+vi.mock('semver', () => ({
+  default: {
+    major: vi.fn(),
+  },
+  major: vi.fn(),
+}));
+//* other support end
+
 describe('getUserStartupWarnings', () => {
   let testRootDir: string;
   let homeDir: string;
