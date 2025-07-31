@@ -17,6 +17,14 @@ vi.mock('os', () => ({
 vi.mock('fs/promises', () => ({
   default: { realpath: vi.fn() },
 }));
+//* other support begin
+vi.mock('semver', () => ({
+  default: {
+    major: vi.fn(),
+  },
+  major: vi.fn(),
+}));
+//* other support end
 
 describe('getUserStartupWarnings', () => {
   const homeDir = '/home/user';

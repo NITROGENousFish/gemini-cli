@@ -14,7 +14,6 @@ import {
   isApiError,
   isStructuredError,
 } from '@google/gemini-cli-core';
-
 // Free Tier message functions
 const getRateLimitErrorMessageGoogleFree = (
   fallbackModel: string = DEFAULT_GEMINI_FLASH_MODEL,

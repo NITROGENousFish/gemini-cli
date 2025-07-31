@@ -43,6 +43,8 @@ export enum AuthType {
   USE_GEMINI = 'gemini-api-key',
   USE_VERTEX_AI = 'vertex-ai',
   CLOUD_SHELL = 'cloud-shell',
+  USE_OPENAI = 'openai', //* openai support
+
 }
 
 export type ContentGeneratorConfig = {
@@ -50,6 +52,22 @@ export type ContentGeneratorConfig = {
   apiKey?: string;
   vertexai?: boolean;
   authType?: AuthType | undefined;
+  enableOpenAILogging?: boolean;
+  // Timeout configuration in milliseconds
+  timeout?: number;
+  // Maximum retries for failed requests
+  maxRetries?: number;
+  //* openai support begins
+  samplingParams?: {
+    top_p?: number;
+    top_k?: number;
+    repetition_penalty?: number;
+    presence_penalty?: number;
+    frequency_penalty?: number;
+    temperature?: number;
+    max_tokens?: number;
+  };
+  //* openai support ends
 };
 
 export async function createContentGeneratorConfig(
@@ -60,6 +78,7 @@ export async function createContentGeneratorConfig(
   const googleApiKey = process.env.GOOGLE_API_KEY || undefined;
   const googleCloudProject = process.env.GOOGLE_CLOUD_PROJECT || undefined;
   const googleCloudLocation = process.env.GOOGLE_CLOUD_LOCATION || undefined;
+  const openaiApiKey = process.env.OPENAI_API_KEY; //* openai support
 
   // Use runtime model from config if available, otherwise fallback to parameter or default
   const effectiveModel = model || DEFAULT_GEMINI_MODEL;
@@ -97,6 +116,15 @@ export async function createContentGeneratorConfig(
 
     return contentGeneratorConfig;
   }
+  //* openai support begins
+  if (authType === AuthType.USE_OPENAI && openaiApiKey) {
+    contentGeneratorConfig.apiKey = openaiApiKey;
+    contentGeneratorConfig.model =
+      process.env.OPENAI_MODEL || DEFAULT_GEMINI_MODEL;
+
+    return contentGeneratorConfig;
+  }
+  //* openai support ends
 
   return contentGeneratorConfig;
 }
@@ -136,6 +164,22 @@ export async function createContentGenerator(
 
     return googleGenAI.models;
   }
+  //* openai support begins
+
+  if (config.authType === AuthType.USE_OPENAI) {
+    if (!config.apiKey) {
+      throw new Error('OpenAI API key is required');
+    }
+
+    // Import OpenAIContentGenerator dynamically to avoid circular dependencies
+    const { OpenAIContentGenerator } = await import(
+      './openaiContentGenerator.js'
+    );
+
+    // Always use OpenAIContentGenerator, logging is controlled by enableOpenAILogging flag
+    return new OpenAIContentGenerator(config.apiKey, config.model, gcConfig);
+  }
+  //* openai support ends
 
   throw new Error(
     `Error creating contentGenerator: Unsupported authType: ${config.authType}`,
