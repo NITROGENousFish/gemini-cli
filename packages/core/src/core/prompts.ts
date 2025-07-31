@@ -44,7 +44,7 @@ function urlMatches(urlArray: string[], targetUrl: string): boolean {
   return urlArray.some((url) => normalizeUrl(url) === normalizedTarget);
 }
 
-export function getCoreSystemPrompt(userMemory?: string): string {
+export function getCoreSystemPrompt(userMemory?: string,  config?: SystemPromptConfig,): string {
   // if GEMINI_SYSTEM_MD is set (and not 0|false), override system prompt from file
   // default path is .gemini/system.md but can be modified via custom path in GEMINI_SYSTEM_MD
   let systemMdEnabled = false;

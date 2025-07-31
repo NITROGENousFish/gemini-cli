@@ -69,6 +69,7 @@ export interface Settings {
   bugCommand?: BugCommandSettings;
   checkpointing?: CheckpointingSettings;
   autoConfigureMaxOldSpaceSize?: boolean;
+  enableOpenAILogging?: boolean; //* openai support
 
   // Git-aware file filtering settings
   fileFiltering?: {
@@ -83,7 +84,25 @@ export interface Settings {
 
   // Setting for setting maximum number of user/model/tool turns in a session.
   maxSessionTurns?: number;
+  //* openai support begin
+  // Sampling parameters for content generation
+  sampling_params?: {
+    top_p?: number;
+    top_k?: number;
+    repetition_penalty?: number;
+    presence_penalty?: number;
+    frequency_penalty?: number;
+    temperature?: number;
+    max_tokens?: number;
+  };
 
+  // System prompt mappings for different base URLs and model names
+  systemPromptMappings?: Array<{
+    baseUrls?: string[];
+    modelNames?: string[];
+    template?: string;
+  }>;
+  //* openai support end
   // Add other settings here.
   ideMode?: boolean;
 }

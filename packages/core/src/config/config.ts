@@ -145,6 +145,23 @@ export interface ConfigParameters {
   activeExtensions?: ActiveExtension[];
   noBrowser?: boolean;
   ideMode?: boolean;
+  //* openai support start
+  enableOpenAILogging?: boolean;
+  sampling_params?: {
+    top_p?: number;
+    top_k?: number;
+    repetition_penalty?: number;
+    presence_penalty?: number;
+    frequency_penalty?: number;
+    temperature?: number;
+    max_tokens?: number;
+  };
+  systemPromptMappings?: Array<{
+    baseUrls?: string[];
+    modelNames?: string[];
+    template?: string;
+  }>;
+  //* openai support ends
 }
 
 export class Config {
@@ -185,6 +202,23 @@ export class Config {
   private readonly extensionContextFilePaths: string[];
   private readonly noBrowser: boolean;
   private readonly ideMode: boolean;
+  //* openai support start
+  private readonly enableOpenAILogging: boolean;
+  private readonly sampling_params?: {
+    top_p?: number;
+    top_k?: number;
+    repetition_penalty?: number;
+    presence_penalty?: number;
+    frequency_penalty?: number;
+    temperature?: number;
+    max_tokens?: number;
+  };
+  private readonly systemPromptMappings?: Array<{
+    baseUrls?: string[];
+    modelNames?: string[];
+    template?: string;
+  }>;
+  //* openai support ens
   private modelSwitchedDuringSession: boolean = false;
   private readonly maxSessionTurns: number;
   private readonly listExtensions: boolean;
@@ -237,6 +271,11 @@ export class Config {
     this._activeExtensions = params.activeExtensions ?? [];
     this.noBrowser = params.noBrowser ?? false;
     this.ideMode = params.ideMode ?? false;
+    //* openai support start
+    this.enableOpenAILogging = params.enableOpenAILogging ?? false;
+    this.sampling_params = params.sampling_params;
+    this.systemPromptMappings = params.systemPromptMappings;
+    //* openai support end
 
     if (params.contextFileName) {
       setGeminiMdFilename(params.contextFileName);
@@ -269,6 +308,14 @@ export class Config {
       this.model,
       authMethod,
     );
+    //* openai support start
+    this.contentGeneratorConfig.enableOpenAILogging = this.enableOpenAILogging;
+
+    // Set sampling parameters from config if available
+    if (this.sampling_params) {
+      this.contentGeneratorConfig.samplingParams = this.sampling_params;
+    }
+    //* openai support end
 
     this.geminiClient = new GeminiClient(this);
     await this.geminiClient.initialize(this.contentGeneratorConfig);
@@ -508,6 +555,21 @@ export class Config {
     }
     return this.gitService;
   }
+  //* openai support start
+  getEnableOpenAILogging(): boolean {
+    return this.enableOpenAILogging;
+  }
+
+  getSystemPromptMappings():
+    | Array<{
+        baseUrls?: string[];
+        modelNames?: string[];
+        template?: string;
+      }>
+    | undefined {
+    return this.systemPromptMappings;
+  }
+  //* openai support end
 
   async refreshMemory(): Promise<{ memoryContent: string; fileCount: number }> {
     const { memoryContent, fileCount } = await loadServerHierarchicalMemory(

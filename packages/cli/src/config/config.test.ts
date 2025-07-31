@@ -10,6 +10,13 @@ import { loadCliConfig, parseArguments } from './config.js';
 import { Settings } from './settings.js';
 import { Extension } from './extension.js';
 import * as ServerConfig from '@google/gemini-cli-core';
+//* openai support begin
+import {
+  TelemetryTarget,
+  ConfigParameters,
+  DEFAULT_TELEMETRY_TARGET,
+} from '@google/gemini-cli-core';
+//* openai support end
 
 vi.mock('os', async (importOriginal) => {
   const actualOs = await importOriginal<typeof os>();
@@ -43,6 +50,59 @@ vi.mock('@google/gemini-cli-core', async () => {
           fileCount: extensionPaths?.length || 0,
         }),
     ),
+    //* openai support begin
+    Config: class MockConfig extends actualServer.Config {
+      private enableOpenAILogging: boolean;
+
+      constructor(params: ConfigParameters) {
+        super(params);
+        this.enableOpenAILogging = params.enableOpenAILogging ?? false;
+      }
+
+      getEnableOpenAILogging(): boolean {
+        return this.enableOpenAILogging;
+      }
+
+      // Override other methods to ensure they work correctly
+      getShowMemoryUsage(): boolean {
+        return (
+          (this as unknown as { showMemoryUsage?: boolean }).showMemoryUsage ??
+          false
+        );
+      }
+
+      getTelemetryEnabled(): boolean {
+        return (
+          (this as unknown as { telemetrySettings?: { enabled?: boolean } })
+            .telemetrySettings?.enabled ?? false
+        );
+      }
+
+      getTelemetryLogPromptsEnabled(): boolean {
+        return (
+          (this as unknown as { telemetrySettings?: { logPrompts?: boolean } })
+            .telemetrySettings?.logPrompts ?? true
+        );
+      }
+
+      getTelemetryOtlpEndpoint(): string {
+        return (
+          (this as unknown as { telemetrySettings?: { otlpEndpoint?: string } })
+            .telemetrySettings?.otlpEndpoint ?? 'http://localhost:4317'
+        );
+      }
+
+      getTelemetryTarget(): TelemetryTarget {
+        return (
+          (
+            this as unknown as {
+              telemetrySettings?: { target?: TelemetryTarget };
+            }
+          ).telemetrySettings?.target ?? DEFAULT_TELEMETRY_TARGET
+        );
+      }
+    },
+    //* openai support end
   };
 });
 
@@ -359,6 +419,76 @@ describe('loadCliConfig telemetry', () => {
     const config = await loadCliConfig(settings, [], 'test-session', argv);
     expect(config.getTelemetryLogPromptsEnabled()).toBe(true);
   });
+  //* openai support begin
+   it('should set enableOpenAILogging to true when --openai-logging flag is present', async () => {
+    const settings: Settings = {};
+    const argv = await parseArguments();
+    argv.openaiLogging = true;
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(true);
+  });
+
+  it('should set enableOpenAILogging to false when --openai-logging flag is not present', async () => {
+    const settings: Settings = {};
+    const argv = await parseArguments();
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(false);
+  });
+
+  it('should use enableOpenAILogging value from settings if CLI flag is not present (settings true)', async () => {
+    const settings: Settings = { enableOpenAILogging: true };
+    const argv = await parseArguments();
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(true);
+  });
+
+  it('should use enableOpenAILogging value from settings if CLI flag is not present (settings false)', async () => {
+    const settings: Settings = { enableOpenAILogging: false };
+    const argv = await parseArguments();
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(false);
+  });
+
+  it('should prioritize --openai-logging CLI flag (true) over settings (false)', async () => {
+    const settings: Settings = { enableOpenAILogging: false };
+    const argv = await parseArguments();
+    argv.openaiLogging = true;
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(true);
+  });
+
+  it('should prioritize --openai-logging CLI flag (false) over settings (true)', async () => {
+    const settings: Settings = { enableOpenAILogging: true };
+    const argv = await parseArguments();
+    argv.openaiLogging = false;
+    const config = await loadCliConfig(settings, [], 'test-session', argv);
+    expect(
+      (
+        config as unknown as { getEnableOpenAILogging(): boolean }
+      ).getEnableOpenAILogging(),
+    ).toBe(false);
+  });
+  //* openai support end
 });
 
 describe('Hierarchical Memory Loading (config.ts) - Placeholder Suite', () => {
