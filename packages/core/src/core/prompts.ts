@@ -74,7 +74,7 @@ export function getCoreSystemPrompt(userMemory?: string,  config?: SystemPromptC
   // Check for system prompt mappings from global config
   if (config?.systemPromptMappings) {
     const currentModel = process.env.OPENAI_MODEL || DEFAULT_GEMINI_MODEL;
-    const currentBaseUrl = process.env.OPENAI_BASE_URL || '';
+    const currentBaseUrl = process.env.OPENAI_BASE_URL || process.env.AZURE_OPENAI_BASE_URL || '';
 
     const matchedMapping = config.systemPromptMappings.find((mapping) => {
       const { baseUrls, modelNames } = mapping;

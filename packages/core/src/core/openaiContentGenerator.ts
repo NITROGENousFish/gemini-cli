@@ -22,6 +22,9 @@ import {
 } from '@google/genai';
 import { ContentGenerator } from './contentGenerator.js';
 import OpenAI from 'openai';
+import { AzureOpenAI } from "openai"; //* AzureOpenAI sdk integeration
+import "@azure/openai/types"; //* AzureOpenAI sdk integeration
+
 import type {
   ChatCompletion,
   ChatCompletionChunk,
@@ -30,6 +33,7 @@ import { logApiResponse } from '../telemetry/loggers.js';
 import { ApiResponseEvent } from '../telemetry/types.js';
 import { Config } from '../config/config.js';
 import { openaiLogger } from '../utils/openaiLogger.js';
+import { C } from 'vitest/dist/chunks/reporters.d.BFLkQcL6.js';
 
 // OpenAI API type definitions for logging
 interface OpenAIToolCall {
@@ -97,8 +101,8 @@ export class OpenAIContentGenerator implements ContentGenerator {
   constructor(apiKey: string, model: string, config: Config) {
     this.model = model;
     this.config = config;
-    const baseURL = process.env.OPENAI_BASE_URL || '';
-
+    const baseURL =  process.env.OPENAI_BASE_URL || process.env.AZURE_OPENAI_BASE_URL || '';
+    
     // Configure timeout settings - using progressive timeouts
     const timeoutConfig = {
       // Base timeout for most requests (2 minutes)
@@ -117,13 +121,23 @@ export class OpenAIContentGenerator implements ContentGenerator {
     if (contentGeneratorConfig?.maxRetries !== undefined) {
       timeoutConfig.maxRetries = contentGeneratorConfig.maxRetries;
     }
-
-    this.client = new OpenAI({
-      apiKey,
-      baseURL,
-      timeout: timeoutConfig.timeout,
-      maxRetries: timeoutConfig.maxRetries,
-    });
+    const enable_azure = process.env.AZURE_ENABLE || '';
+    if(enable_azure=="False"){
+      this.client = new OpenAI({
+        apiKey,
+        baseURL,
+        timeout: timeoutConfig.timeout,
+        maxRetries: timeoutConfig.maxRetries,
+      });
+    } else {
+      this.client = new AzureOpenAI({
+        apiKey,
+        baseURL,
+        apiVersion: process.env.AZURE_OPENAI_API_VERSION,
+        timeout: timeoutConfig.timeout,
+        maxRetries: timeoutConfig.maxRetries,
+      });
+    }
   }
 
   /**

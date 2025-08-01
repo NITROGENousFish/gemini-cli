@@ -7,8 +7,11 @@
 
 # 使用方法
 
+0. 确保你安装了最新的Node，要超过20的版本
+
 1. 本地编译构建 gemini-cli，在当前目录下先：`npm run build`
-1. 运行：`npm start`  或者 `npm run start`, 应该能弹出对应的窗口
+
+2. 运行：`npm start`  或者 `npm run start`, 应该能弹出对应的窗口
 
 > From CONTRIBUTING.md
 >
@@ -27,10 +30,20 @@
 3. 在需要使用gemini的目录下创建 `.env` 文件，即可自动登录
 
 ```shell
-export OPENAI_API_KEY=""
-export OPENAI_BASE_URL=""
-# export OPENAI_MODEL="ep-20250616124227-j899v" #  Doubao-Seed-1.6-flash
-export OPENAI_MODEL="" #  Doubao-Seed-1.6.thinking
+# #* OpenAI接口: Ark
+# export AZURE_ENABLE="False"
+# export OPENAI_API_KEY=""
+# export OPENAI_BASE_URL="https://ark-cn-beijing.bytedance.net/api/v3"
+# # export OPENAI_MODEL="ep-20250616124227-j899v" #  Doubao-Seed-1.6-flash
+# export OPENAI_MODEL="ep-20250716104646-tpgpr" #  Doubao-Seed-1.6.thinking
+
+# #* Azure OpenAI接口: GPT
+# export AZURE_ENABLE="True"
+# export OPENAI_API_KEY=""
+# # #* MUST_START_WITH_AZURE
+# export AZURE_OPENAI_BASE_URL="https://search.bytedance.net/gpt/openapi/online/v2/crawl/openai/deployments/gpt_openapi"
+# export AZURE_OPENAI_API_VERSION= "2024-03-01-preview"
+# export OPENAI_MODEL="openai_qwen3-coder-480b-a35b-instruct" 
 
 ```
 
