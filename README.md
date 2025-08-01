@@ -1,10 +1,21 @@
 # 本适配说明
 
-- 从推测的https://github.com/QwenLM/qwen-code 到原始的 https://github.com/google-gemini/gemini-cli 的 `f5d52135` 版本（在v0.1.12 release后的某一个main分支,https://github.com/google-gemini/gemini-cli/commit/f5d5213504b76bbc01e7479335f5a91848e5f7ed）上精简qwen的魔改，重新进行提交
+
+- 从推测的https://github.com/QwenLM/qwen-code 到原始的 https://github.com/google-gemini/gemini-cli 的 `f5d52135` 版本（ 在v0.1.12 release后的某一个main分支,https://github.com/google-gemini/gemini-cli/commit/f5d5213504b76bbc01e7479335f5a91848e5f7ed  ）上精简qwen的魔改，重新进行提交
 
 - 并cherrypick到 v0.1.15 上，以跟进google上游最新的功能与性能修复。
 
-  
+# 使用方法
+
+同Qwen，在根目录下创建 `.env` 文件，内容如下：
+
+```shell
+export OPENAI_API_KEY=""
+export OPENAI_BASE_URL=""
+# export OPENAI_MODEL="ep-20250616124227-j899v" #  Doubao-Seed-1.6-flash
+export OPENAI_MODEL="" #  Doubao-Seed-1.6.thinking
+
+```
 
 # 分析
 
