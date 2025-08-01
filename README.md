@@ -1,3 +1,82 @@
+# 本适配说明
+
+- 从推测的https://github.com/QwenLM/qwen-code 到原始的 https://github.com/google-gemini/gemini-cli 的 `f5d52135` 版本（在v0.1.12 release后的某一个main分支,https://github.com/google-gemini/gemini-cli/commit/f5d5213504b76bbc01e7479335f5a91848e5f7ed）上精简qwen的魔改，重新进行提交
+
+- 并cherrypick到 v0.1.15 上，以跟进google上游最新的功能与性能修复。
+
+  
+
+# 分析
+
+经过对比，qwen支持openai的版本是在 genmni/cli `f5d52135` 版本 上（在v0.1.12 release后的某一个main分支）上线的
+
+主要是修改了packages/cli/src/ui/components/AuthDialog.tsx`登录逻辑，并在其他地方进行了适配
+
+
+
+# Diff with v0.1.15 release version
+
+```shell
+gemini-cli bytedance$ git diff --stat  ed1483b06f630775bf75baedda8d475dac46dc0d 5ce9d78c
+ package-lock.json                                       |  599 +++++++++++++++++++++++++++++++++++-------
+ package.json                                            |    5 +-
+ packages/cli/src/config/auth.ts                         |   22 ++
+ packages/cli/src/config/config.test.ts                  |  130 ++++++++++
+ packages/cli/src/config/config.ts                       |   51 ++++
+ packages/cli/src/config/settings.ts                     |   19 ++
+ packages/cli/src/nonInteractiveCli.ts                   |  108 ++++++++
+ packages/cli/src/ui/components/AuthDialog.test.tsx      |  103 ++++----
+ packages/cli/src/ui/components/AuthDialog.tsx           |  131 +++++-----
+ packages/cli/src/ui/components/OpenAIKeyPrompt.test.tsx |   64 +++++
+ packages/cli/src/ui/components/OpenAIKeyPrompt.tsx      |  197 ++++++++++++++
+ packages/cli/src/ui/utils/errorParsing.ts               |    1 -
+ packages/cli/src/utils/userStartupWarnings.test.ts      |    9 +
+ packages/core/package.json                              |    1 +
+ packages/core/src/config/config.ts                      |   62 +++++
+ packages/core/src/config/models.ts                      |    3 +-
+ packages/core/src/core/__tests__                        |  322 +++++++++++++++++++++++
+ packages/core/src/core/client.test.ts                   |    2 +
+ packages/core/src/core/client.ts                        |   37 ++-
+ packages/core/src/core/contentGenerator.ts              |   44 ++++
+ packages/core/src/core/openaiContentGenerator.ts        | 1792 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ packages/core/src/core/prompts.test.ts                  |   93 +++++++
+ packages/core/src/core/prompts.ts                       |   74 +++++-
+ packages/core/src/index.ts                              |    5 +
+ packages/core/src/utils/openaiAnalytics.ts              |  362 ++++++++++++++++++++++++++
+ packages/core/src/utils/openaiLogViewer.ts              |  199 ++++++++++++++
+ packages/core/src/utils/openaiLogger.ts                 |  135 ++++++++++
+ packages/vscode-ide-companion/package.json              |    1 +
+ 28 files changed, 4357 insertions(+), 214 deletions(-)
+```
+
+
+
+# Qwen Added Exclusive File Lists
+
+```shell
+qwen-code/packages/core/src/utils/openaiAnalytics.ts
+
+qwen-code/packages/core/src/utils/openaiLogger.ts
+
+qwen-code/packages/core/src/utils/openaiLogViewer.ts
+
+qwen-code/packages/core/src/core/__tests__/openaiTimeoutHandling.test.ts
+
+qwen-code/packages/core/src/core/__tests__/openaiTimeoutHandling.test.ts
+
+qwen-code/packages/core/src/core/openaiContentGenerator.ts # 核心 +1.7k loc
+
+qwen-code/packages/cli/src/ui/components/OpenAIKeyPrompt.tsx
+
+qwen-code/packages/cli/src/ui/components/OpenAIKeyPrompt.test.tsx
+```
+
+
+
+
+
+
+
 # Gemini CLI
 
 [![Gemini CLI CI](https://github.com/google-gemini/gemini-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/google-gemini/gemini-cli/actions/workflows/ci.yml)
