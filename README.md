@@ -7,7 +7,24 @@
 
 # 使用方法
 
-同Qwen，在根目录下创建 `.env` 文件，内容如下：
+1. 本地编译构建 gemini-cli，在当前目录下先：`npm run build`
+1. 运行：`npm start`  或者 `npm run start`, 应该能弹出对应的窗口
+
+> From CONTRIBUTING.md
+>
+> **Running**
+>
+> To start the Gemini CLI from the source code (after building), run the following command from the root directory:
+>
+> \```bash
+>
+> npm start
+>
+> \```
+>
+> If you'd like to run the source build outside of the gemini-cli folder you can utilize `npm link path/to/gemini-cli/packages/cli` (see: [docs](https://docs.npmjs.com/cli/v9/commands/npm-link)) or `alias gemini="node path/to/gemini-cli/packages/cli"` to run with `gemini`
+
+3. 在需要使用gemini的目录下创建 `.env` 文件，即可自动登录
 
 ```shell
 export OPENAI_API_KEY=""
@@ -16,6 +33,11 @@ export OPENAI_BASE_URL=""
 export OPENAI_MODEL="" #  Doubao-Seed-1.6.thinking
 
 ```
+
+4. 运行 `node path/to/gemini-cli/packages/cli` 在当前目录使用gemini，也可以  `alias gemini="node path/to/gemini-cli/packages/cli"` to run with `gemini`
+
+   
+
 
 # 分析
 
